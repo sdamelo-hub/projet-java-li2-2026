@@ -34,7 +34,7 @@ public class ReservationPanel extends JPanel {
         JButton btnNouvelle = createStyledButton("➕  Nouvelle réservation", ACCENT, Color.WHITE);
         JButton btnAnnuler  = createStyledButton("❌  Annuler", DANGER, Color.WHITE);
         JButton btnValider  = createStyledButton("✅  Valider", SUCCESS, Color.WHITE);
-        JButton btnEmail    = createStyledButton("📧  Envoyer email", new Color(0x7b68ee), Color.WHITE);
+        JButton btnEmail    = createStyledButton("📧  Envoyer email", ACCENT_LIGHT, BG_DARK);
         JButton btnRefresh  = createStyledButton("🔄  Actualiser", BG_CARD, TEXT_MUTED);
 
         btnNouvelle.addActionListener(e -> ouvrirDialogNouvelle());

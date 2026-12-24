@@ -179,7 +179,7 @@ public class SalleDispoPanel extends JPanel {
         table.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         table.setRowHeight(38);
         table.setGridColor(BORDER_CLR);
-        table.setSelectionBackground(new Color(0x1e2a4a));
+        table.setSelectionBackground(BG_MID);
         table.setSelectionForeground(TEXT_MAIN);
         table.setShowHorizontalLines(true);
         table.setShowVerticalLines(false);

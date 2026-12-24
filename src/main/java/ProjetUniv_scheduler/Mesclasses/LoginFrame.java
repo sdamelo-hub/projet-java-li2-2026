@@ -1195,6 +1195,16 @@ public class LoginFrame extends JFrame {
         SwingUtilities.invokeLater(() -> {
             try { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()); }
             catch (Exception ignored) {}
+            UIManager.put("Panel.background", BG_DARK);
+            UIManager.put("OptionPane.background", BG_CARD);
+            UIManager.put("OptionPane.messageForeground", TEXT_MAIN);
+            UIManager.put("TabbedPane.background", BG_CARD);
+            UIManager.put("TabbedPane.foreground", TEXT_MAIN);
+            UIManager.put("TabbedPane.selected", BG_MID);
+            UIManager.put("ComboBox.background", BG_FIELD);
+            UIManager.put("ComboBox.foreground", TEXT_MAIN);
+            UIManager.put("TableHeader.background", BG_BROWN);
+            UIManager.put("TableHeader.foreground", TEXT_MUTED);
             new LoginFrame().setVisible(true);
         });
     }
