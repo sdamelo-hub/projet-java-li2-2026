@@ -20,9 +20,14 @@ public class UnivSchedulerDAO {
     public static SessionFactory getSessionFactory() {
         if (sessionFactory == null || sessionFactory.isClosed()) {
             try {
-                sessionFactory = new Configuration()
-                        .configure(new File("resources/hibernate.cfg.xml"))
-                        .buildSessionFactory();
+                Configuration cfg = new Configuration();
+                File localCfg = new File("resources/hibernate.cfg.xml");
+                if (localCfg.exists()) {
+                    cfg.configure(localCfg);
+                } else {
+                    cfg.configure();
+                }
+                sessionFactory = cfg.buildSessionFactory();
             } catch (Exception e) {
                 throw new RuntimeException("Erreur initialisation Hibernate : " + e.getMessage(), e);
             }
@@ -101,6 +106,26 @@ public class UnivSchedulerDAO {
         } catch (Exception e) {
             System.err.println("Erreur authentification : " + e.getMessage());
             return null;
+        }
+    }
+
+    /** Crée un compte administrateur par défaut (admin / admin123) si aucun utilisateur n'existe encore. */
+    public static void initialiserAdminParDefautSiVide() {
+        Transaction tx = null;
+        try (Session session = getSessionFactory().openSession()) {
+            Long total = (Long) session.createQuery("SELECT COUNT(u) FROM Utilisateur u").uniqueResult();
+            if (total != null && total == 0) {
+                tx = session.beginTransaction();
+                Administrateur adminDefaut = new Administrateur("admin", "admin123", "ADMIN-001");
+                adminDefaut.setNom("Admin");
+                adminDefaut.setPrenom("Système");
+                adminDefaut.setEmail("admin@univ.sn");
+                session.save(adminDefaut);
+                tx.commit();
+            }
+        } catch (Exception e) {
+            if (tx != null) tx.rollback();
+            System.err.println("Init admin par défaut ignorée : " + e.getMessage());
         }
     }
 

@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE hibernate-configuration PUBLIC
         "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
         "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
@@ -6,29 +6,35 @@
 <hibernate-configuration>
     <session-factory>
         <property name="connection.driver_class">com.mysql.cj.jdbc.Driver</property>
-        <property name="connection.url">jdbc:mysql://localhost:3306/univ_scheduler?useSSL=false&amp;serverTimezone=UTC</property>
+        <property name="connection.url">jdbc:mysql://localhost:3306/univ_scheduler?useSSL=false&amp;serverTimezone=UTC&amp;allowPublicKeyRetrieval=true</property>
         <property name="connection.username">root</property>
         <property name="connection.password"></property>
 
         <property name="dialect">org.hibernate.dialect.MySQL8Dialect</property>
         <property name="show_sql">true</property>
+        <property name="format_sql">true</property>
         <property name="hbm2ddl.auto">update</property>
+        <property name="connection.pool_size">10</property>
+        <property name="current_session_context_class">thread</property>
 
         <mapping class="ProjetUniv_scheduler.Mesclasses.Utilisateur"/>
+        <mapping class="ProjetUniv_scheduler.Mesclasses.Administrateur"/>
+        <mapping class="ProjetUniv_scheduler.Mesclasses.Gestionnaire"/>
         <mapping class="ProjetUniv_scheduler.Mesclasses.Enseignant"/>
         <mapping class="ProjetUniv_scheduler.Mesclasses.Etudiant"/>
-        <mapping class="ProjetUniv_scheduler.Mesclasses.Salle"/>
-        <mapping class="ProjetUniv_scheduler.Mesclasses.Cours"/>
-        <mapping class="ProjetUniv_scheduler.Mesclasses.Batiment"/>
+        <mapping class="ProjetUniv_scheduler.Mesclasses.UFR"/>
         <mapping class="ProjetUniv_scheduler.Mesclasses.Departement"/>
+        <mapping class="ProjetUniv_scheduler.Mesclasses.Filiere"/>
         <mapping class="ProjetUniv_scheduler.Mesclasses.Promotion"/>
         <mapping class="ProjetUniv_scheduler.Mesclasses.Groupe"/>
-        <mapping class="ProjetUniv_scheduler.Mesclasses.Filiere"/>
-        <mapping class="ProjetUniv_scheduler.Mesclasses.Creneau"/>
+        <mapping class="ProjetUniv_scheduler.Mesclasses.Batiment"/>
+        <mapping class="ProjetUniv_scheduler.Mesclasses.Salle"/>
         <mapping class="ProjetUniv_scheduler.Mesclasses.Equipement"/>
-        <mapping class="ProjetUniv_scheduler.Mesclasses.UFR"/>
-                <mapping class="ProjetUniv_scheduler.Mesclasses.Administrateur"/>
-        <mapping class="ProjetUniv_scheduler.Mesclasses.Gestionnaire"/>
-
+        <mapping class="ProjetUniv_scheduler.Mesclasses.Cours"/>
+        <mapping class="ProjetUniv_scheduler.Mesclasses.Creneau"/>
+        <mapping class="ProjetUniv_scheduler.Mesclasses.Reservation"/>
+        <mapping class="ProjetUniv_scheduler.Mesclasses.Incident"/>
+        <mapping class="ProjetUniv_scheduler.Mesclasses.Notification"/>
+        <mapping class="ProjetUniv_scheduler.Mesclasses.Statistique"/>
     </session-factory>
 </hibernate-configuration>

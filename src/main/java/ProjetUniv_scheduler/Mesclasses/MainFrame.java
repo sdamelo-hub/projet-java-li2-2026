@@ -11,19 +11,52 @@ import java.awt.geom.*;
  */
 public class MainFrame extends JFrame {
 
-    // Couleurs héritées
-    private static final Color BG_DARK      = LoginFrame.BG_DARK;
-    private static final Color BG_BROWN     = LoginFrame.BG_BROWN;
-    private static final Color BG_MID       = LoginFrame.BG_MID;
-    private static final Color BG_CARD      = LoginFrame.BG_CARD;
-    private static final Color BORDER_CLR   = LoginFrame.BORDER_CLR;
-    private static final Color ACCENT       = LoginFrame.ACCENT;
-    private static final Color ACCENT_LIGHT = LoginFrame.ACCENT_LIGHT;
-    private static final Color ACCENT_DIM   = LoginFrame.ACCENT_DIM;
-    private static final Color ACCENT_WARM  = LoginFrame.ACCENT_WARM;
-    private static final Color TEXT_MAIN    = LoginFrame.TEXT_MAIN;
-    private static final Color TEXT_MUTED   = LoginFrame.TEXT_MUTED;
-    private static final Color TEXT_FAINT   = LoginFrame.TEXT_FAINT;
+    // Couleurs héritées (publiques pour les panels)
+    public static final Color BG_DARK      = LoginFrame.BG_DARK;
+    public static final Color BG_DEEP      = LoginFrame.BG_DARK;
+    public static final Color BG_BROWN     = LoginFrame.BG_BROWN;
+    public static final Color BG_SIDEBAR   = LoginFrame.BG_BROWN;
+    public static final Color BG_MID       = LoginFrame.BG_MID;
+    public static final Color BG_CARD      = LoginFrame.BG_CARD;
+    public static final Color BORDER_CLR   = LoginFrame.BORDER_CLR;
+    public static final Color ACCENT       = LoginFrame.ACCENT;
+    public static final Color ACCENT2      = LoginFrame.ACCENT_LIGHT;
+    public static final Color ACCENT_LIGHT = LoginFrame.ACCENT_LIGHT;
+    public static final Color ACCENT_DIM   = LoginFrame.ACCENT_DIM;
+    public static final Color ACCENT_WARM  = LoginFrame.ACCENT_WARM;
+    public static final Color TEXT_MAIN    = LoginFrame.TEXT_MAIN;
+    public static final Color TEXT_MUTED   = LoginFrame.TEXT_MUTED;
+    public static final Color TEXT_FAINT   = LoginFrame.TEXT_FAINT;
+    public static final Color DANGER       = LoginFrame.DANGER;
+    public static final Color SUCCESS      = new Color(0x22c55e);
+    public static final Color WARNING      = new Color(0xf59e0b);
+
+    public static JButton createStyledButton(String text, Color bg, Color fg) {
+        JButton btn = new JButton(text);
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btn.setBackground(bg);
+        btn.setForeground(fg);
+        btn.setFocusPainted(false);
+        btn.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        return btn;
+    }
+
+    public static JTextField createStyledField(String placeholder) {
+        JTextField tf = new JTextField();
+        tf.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        tf.setBackground(LoginFrame.BG_FIELD);
+        tf.setForeground(TEXT_MAIN);
+        tf.setCaretColor(ACCENT);
+        tf.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER_CLR, 1),
+                BorderFactory.createEmptyBorder(6, 10, 6, 10)
+        ));
+        if (placeholder != null && !placeholder.isEmpty()) {
+            tf.setToolTipText(placeholder);
+        }
+        return tf;
+    }
 
     private final Utilisateur user;
     private JPanel contentArea;
@@ -727,15 +760,24 @@ public class MainFrame extends JFrame {
     // =========================================================================
 
     private JPanel buildSchedulePanel() {
-        return buildStubPanel("📅 Emplois du temps",
-                "Gérez et modifiez les emplois du temps de toutes les filières.",
-                new String[]{"Nouveau cours", "Importer", "Exporter PDF"});
+        JPanel wrapper = new JPanel(new BorderLayout());
+        wrapper.setBackground(BG_DARK);
+        wrapper.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        wrapper.add(new CoursPanel(), BorderLayout.CENTER);
+        return wrapper;
     }
 
     private JPanel buildRoomsPanel() {
-        return buildStubPanel("🏛 Gestion des salles",
-                "Réservez et gérez la disponibilité des salles et amphithéâtres.",
-                new String[]{"Réserver une salle", "Voir le plan", "Rapport d'occupation"});
+        JTabbedPane tabs = new JTabbedPane();
+        tabs.setBackground(BG_DARK);
+        tabs.setForeground(TEXT_MAIN);
+        tabs.addTab("🏛 Salles & Bâtiments", new SallePanel());
+        tabs.addTab("🔍 Disponibilités", new SalleDispoPanel());
+        JPanel wrapper = new JPanel(new BorderLayout());
+        wrapper.setBackground(BG_DARK);
+        wrapper.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        wrapper.add(tabs, BorderLayout.CENTER);
+        return wrapper;
     }
 
     private JPanel buildStudentsPanel() {
@@ -745,15 +787,81 @@ public class MainFrame extends JFrame {
     }
 
     private JPanel buildCalendarPanel() {
-        return buildStubPanel("📆 Calendrier universitaire",
-                "Gérez les événements, examens et congés académiques.",
-                new String[]{"Ajouter événement", "Synchroniser", "Imprimer"});
+        JPanel wrapper = new JPanel(new BorderLayout());
+        wrapper.setBackground(BG_DARK);
+        wrapper.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        wrapper.add(new ReservationPanel(user), BorderLayout.CENTER);
+        return wrapper;
     }
 
     private JPanel buildReportsPanel() {
-        return buildStubPanel("📊 Rapports & statistiques",
-                "Générez des rapports détaillés sur l'activité universitaire.",
-                new String[]{"Rapport hebdo", "Rapport mensuel", "Exporter Excel"});
+        JPanel panel = new JPanel(new BorderLayout(0, 16));
+        panel.setBackground(BG_DARK);
+        panel.setBorder(BorderFactory.createEmptyBorder(28, 32, 28, 32));
+
+        JLabel titleLbl = new JLabel("📊 Rapports & Statistiques en direct");
+        titleLbl.setFont(new Font("Palatino Linotype", Font.BOLD, 24));
+        titleLbl.setForeground(TEXT_MAIN);
+
+        JPanel statsGrid = new JPanel(new GridLayout(1, 4, 16, 16));
+        statsGrid.setOpaque(false);
+
+        JLabel lblSalles = new JLabel("...");
+        JLabel lblCours = new JLabel("...");
+        JLabel lblResa = new JLabel("...");
+        JLabel lblUsers = new JLabel("...");
+
+        Runnable refreshStats = () -> new SwingWorker<long[], Void>() {
+            @Override protected long[] doInBackground() {
+                return new long[]{
+                    UnivSchedulerDAO.compterSalles(),
+                    UnivSchedulerDAO.compterCours(),
+                    UnivSchedulerDAO.compterReservations(),
+                    UnivSchedulerDAO.compterUtilisateurs()
+                };
+            }
+            @Override protected void done() {
+                try {
+                    long[] vals = get();
+                    lblSalles.setText(String.valueOf(vals[0]));
+                    lblCours.setText(String.valueOf(vals[1]));
+                    lblResa.setText(String.valueOf(vals[2]));
+                    lblUsers.setText(String.valueOf(vals[3]));
+                } catch (Exception ignored) {}
+            }
+        }.execute();
+
+        String[] labels = {"🏛 Salles", "📚 Cours", "📅 Réservations", "👥 Utilisateurs"};
+        JLabel[] valueLabels = {lblSalles, lblCours, lblResa, lblUsers};
+        for (int i = 0; i < labels.length; i++) {
+            JPanel card = new JPanel(new BorderLayout(0, 8));
+            card.setBackground(BG_CARD);
+            card.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(BORDER_CLR, 1),
+                    BorderFactory.createEmptyBorder(18, 18, 18, 18)
+            ));
+            JLabel l = new JLabel(labels[i]);
+            l.setForeground(TEXT_MUTED);
+            l.setFont(new Font("Segoe UI", Font.BOLD, 13));
+            valueLabels[i].setForeground(ACCENT);
+            valueLabels[i].setFont(new Font("Segoe UI", Font.BOLD, 28));
+            card.add(l, BorderLayout.NORTH);
+            card.add(valueLabels[i], BorderLayout.CENTER);
+            statsGrid.add(card);
+        }
+
+        JButton btnRefresh = createStyledButton("🔄 Actualiser les statistiques", ACCENT, Color.WHITE);
+        btnRefresh.addActionListener(e -> refreshStats.run());
+
+        JPanel top = new JPanel(new BorderLayout());
+        top.setOpaque(false);
+        top.add(titleLbl, BorderLayout.WEST);
+        top.add(btnRefresh, BorderLayout.EAST);
+
+        panel.add(top, BorderLayout.NORTH);
+        panel.add(statsGrid, BorderLayout.CENTER);
+        refreshStats.run();
+        return panel;
     }
 
     private JPanel buildSettingsPanel() {

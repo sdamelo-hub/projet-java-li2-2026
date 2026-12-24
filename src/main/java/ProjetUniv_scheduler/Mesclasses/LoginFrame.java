@@ -58,6 +58,8 @@ public class LoginFrame extends JFrame {
         setLocationRelativeTo(null);
         setResizable(true);
 
+        new Thread(UnivSchedulerDAO::initialiserAdminParDefautSiVide).start();
+
         cardLayout    = new CardLayout();
         mainContainer = new JPanel(cardLayout);
         mainContainer.add(buildWelcomeScreen(),  SCREEN_WELCOME);
@@ -733,8 +735,9 @@ public class LoginFrame extends JFrame {
         for (int day = 1; day <= 31; day++) {
             final int d = day;
             boolean isToday = (d == today);
-            boolean hasEvent = false;
-            for (int ev : events) if (ev == d) { hasEvent = true; break; }
+            boolean foundEvent = false;
+            for (int ev : events) if (ev == d) { foundEvent = true; break; }
+            final boolean hasEvent = foundEvent;
             JPanel dayCell = new JPanel(new GridBagLayout()) {
                 @Override protected void paintComponent(Graphics g) {
                     Graphics2D g2 = (Graphics2D) g.create();
@@ -1195,8 +1198,4 @@ public class LoginFrame extends JFrame {
             new LoginFrame().setVisible(true);
         });
     }
-    private JPanel buildRoomsScreen() { return new JPanel(); }
-    private JPanel buildCalendarScreen() { return new JPanel(); }
-    private JPanel buildLoginScreen() { return new JPanel(); } ;
-
 }
